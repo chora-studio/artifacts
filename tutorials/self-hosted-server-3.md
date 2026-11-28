@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 3)
 description: The third part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-26
+updated: 2026-11-28
 order: 3
 ---
 
@@ -18,77 +18,20 @@ The third part of the self-hosted server tutorial. This part assumes you complet
 
 See the [index page](./self-hosted-server) for required software, hardware, and services. This part also requires a second ARM-64 device and SD card.
 
-## Tailscale Service
+## Overview
 
-#### 1. Create authorization key
+This part covers the following:
 
-Open Tailscale settings, generate an auth key, and copy the key.
+- Backup Device (optional)
+- Rustic Service (optional)
 
-#### 2. Update NixOS Configuration
+All of the services in this part are optional. Adding them will enable backups to a secondary device.
 
-Run the following:
+## Backup Device (optional)
 
-```
-sudo nano /etc/nixos/configuration.nix
-```
+With a second device and SD card, repeat [part 1](./self-hosted-server-1) of the tutorial. When the above steps are complete, the second device should have NixOS installed with OpenSSH and Tailscale services running. Make sure to use a different hostname for the second device (e.g. `backup` or `server-backup`).
 
-Update the file to include the following:
-
-```nix
-    firewall = {
-      allowedTCPPorts = [ 22 ];
-      trustedInterfaces = [ "tailscale0" ];
-    };
-```
-
-Update the file to include the following:
-
-```nix
-  environment.systemPackages = with pkgs; [
-    forgejo
-    tailscale
-  ];
-```
-
-Update the file to include the following:
-
-```nix
-  services.tailscale.enable = true;
-```
-
-#### 3. Rebuild the system
-
-Run the following:
-
-```
-sudo nixos-rebuild switch
-```
-
-#### 4. Add tailscale machine
-
-Run the following:
-
-```
-sudo tailscale up --auth-key=tskey-auth-XXXXXXX --hostname=<name>
-```
-
-#### 5. Verify tailscale status
-
-Run the following:
-
-```
-tailscale status
-```
-
-## Adding a Backup Device
-
-With a second device, repeat [part 1](./self-hosted-server-1) of the tutorial series.
-
-After repeating part 1 of the tutorial series with the second device, repeat the above section with the second device as well.
-
-When the above steps are complete, the second device should have NixOS installed with OpenSSH and Tailscale services running.
-
-## Adding a Rustic Service
+## Rustic Service (optional)
 
 Proceed with computer, then backup device, then server device.
 
@@ -341,3 +284,7 @@ Run the following on the computer:
 ```
 rm backup-server backup-server.pub
 ```
+
+## Next Steps
+
+- [Part 4](./self-hosted-server-4)

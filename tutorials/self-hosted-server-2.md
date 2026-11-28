@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 2)
 description: The second part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-27
+updated: 2026-11-28
 order: 2
 ---
 
@@ -17,6 +17,18 @@ The second part of the self-hosted server tutorial. This part assumes you comple
 ## Prerequisites
 
 See the [index page](./self-hosted-server) for required software, hardware, and services.
+
+## Overview
+
+This part covers the following:
+
+- Tunnel Service
+- Forgejo Service
+- Runner Service
+- Website Service
+- Forgejo Actions
+
+The services implemented in this part provide the core functions that this tutorial sets out to implement. After completing this part, your new server will have Forgejo, Caddy, and Cloudflare installed, configured, and running alongside your public website and your self-hosted git repositories.
 
 ## Tunnel Service
 
@@ -87,7 +99,6 @@ Update the file to include the following:
         "example.com" = "http://localhost:8000";
         "dev.example.com" = "http://localhost:8080";
         "git.example.com" = "http://localhost:3000";
-        "www.example.com" = "http://localhost:8000";
       };
       default = "http_status:404";
     };
@@ -122,14 +133,6 @@ Run the following:
 
 ```
 sudo nano /etc/nixos/configuration.nix
-```
-
-Update the file to include the following:
-
-```nix
-  environment.systemPackages = with pkgs; [
-    forgejo
-  ];
 ```
 
 Update the file to include the following:

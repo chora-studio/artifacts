@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 1)
 description: The first part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-27
+updated: 2026-11-28
 order: 1
 ---
 
@@ -17,6 +17,17 @@ The first part of the self-hosted server tutorial.
 ## Prerequisites
 
 See the [index page](./self-hosted-server) for required software, hardware, and services.
+
+## Overview
+
+This part covers the following:
+
+- NixOS Installation
+- NixOS Configuration
+- SSH Key and Password
+- Tailscale Service (optional)
+
+The tailscale service is optional. Adding it will enable remote access to the device when you are not on the same local network.
 
 ## NixOS Installation
 
@@ -174,8 +185,6 @@ Update the file to include the following:
   };
 
   system.stateVersion = "25.11";
-  
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 }
 ```
 
@@ -191,7 +200,7 @@ sudo nixos-rebuild switch
 
 Manually turn off the device and then turn it back on.
 
-## SSH and Password
+## SSH Key and Password
 
 The monitor and keyboard no longer need to be plugged into the ARM-64 device. The remainder of this tutorial will use the terminal on the computer to access the terminal on the ARM-64 device.
 
@@ -268,6 +277,63 @@ Run the following:
 
 ```
 sudo reboot
+```
+
+## Tailscale Service (optional)
+
+#### 1. Create authorization key
+
+Open Tailscale settings and generate an auth key.
+
+#### 2. Update NixOS Configuration
+
+Run the following:
+
+```
+sudo nano /etc/nixos/configuration.nix
+```
+
+Update the file to include the following:
+
+```nix
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    firewall = {
+      allowedTCPPorts = [ 22 ];
+      trustedInterfaces = [ "tailscale0" ];
+    };
+  };
+```
+
+Update the file to include the following:
+
+```nix
+  services.tailscale.enable = true;
+```
+
+#### 3. Rebuild the system
+
+Run the following:
+
+```
+sudo nixos-rebuild switch
+```
+
+#### 4. Add tailscale machine
+
+Run the following:
+
+```
+sudo tailscale up --auth-key=tskey-auth-XXXXXXX --hostname=<name>
+```
+
+#### 5. Verify tailscale status
+
+Run the following:
+
+```
+tailscale status
 ```
 
 ## Next Steps
