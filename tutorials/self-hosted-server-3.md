@@ -23,15 +23,15 @@ See the [index page](./self-hosted-server) for required software, hardware, and 
 This part covers the following:
 
 - Backup Device (optional)
-- Rustic Service (optional)
+- Rustic Backup Service (optional)
 
-All of the services in this part are optional. Adding them will enable backups to a secondary device.
+This part is optional but recommended. A backup device and rustic service will ensure that you can restore your device if something goes wrong.
 
 ## Backup Device (optional)
 
 With a second device and SD card, repeat [part 1](./self-hosted-server-1) of the tutorial. When the above steps are complete, the second device should have NixOS installed with OpenSSH and Tailscale services running. Make sure to use a different hostname for the second device (e.g. `backup` or `server-backup`).
 
-## Rustic Service (optional)
+## Rustic Backup Service (optional)
 
 Proceed with computer, then backup device, then server device.
 
@@ -66,6 +66,8 @@ sudo nano /etc/nixos/configuration.nix
 Update the file to include the following:
 
 ```nix
+  users.groups.backup = { };
+
   users.users.backup = {
     isSystemUser = true;
     group = "backup";
@@ -75,8 +77,6 @@ Update the file to include the following:
       "ssh-ed25519 AAAA... user@server"
     ];
   };
-
-  users.groups.backup = {};
 ```
 
 Update the file to include the following:
@@ -84,7 +84,7 @@ Update the file to include the following:
 ```nix
   system.activationScripts.backup-dirs = ''
     install -d -o backup -g backup -m 0750 \
-      /srv/backups /srv/backups/raspberyypi
+      /srv/backups /srv/backups/server
   '';
 ```
 
@@ -149,10 +149,20 @@ Update the file to include the following:
 ```nix
   imports = [
     ./hardware-configuration.nix
-    ./runner-configuration.nix
-    ./rustic-configuration.nix
-    ./website-configuration.nix
+    ./service-cloudflared.nix
+    ./service-forgejo.nix
+    ./service-forgejo-runner.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
+    ./service-rustic-backup.nix
+    ./service-website.nix
   ];
+```
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-openssh.nix
 ```
 
 Update the file to include the following:
@@ -177,7 +187,7 @@ Update the file to include the following:
 Run the following:
 
 ```
-sudo nano /etc/nixos/rustic-configuration.nix
+sudo nano /etc/nixos/service-rustic-backup.nix
 ```
 
 Update the file to include the following:

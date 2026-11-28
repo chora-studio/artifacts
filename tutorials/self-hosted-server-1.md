@@ -157,7 +157,10 @@ Update the file to include the following:
 { config, lib, pkgs, ... }:
 
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./service-openssh.nix
+  ];
 
   boot.loader.grub.enable = false;
   boot.loader.generic-extlinux-compatible.enable = true;
@@ -179,12 +182,30 @@ Update the file to include the following:
     initialPassword = "password";
   };
 
+  system.stateVersion = "25.11";
+}
+```
+
+Save the file and exit the editor.
+
+#### 4. Add NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-openssh.nix
+```
+
+Update the file to include the following:
+
+```nix
+{ config, lib, pkgs, ... }:
+
+{
   services.openssh = {
     enable = true;
     openFirewall = true;
   };
-
-  system.stateVersion = "25.11";
 }
 ```
 
@@ -237,7 +258,7 @@ When prompted for a password, use the initial password (`password`) provided in 
 Run the following:
 
 ```
-sudo nano /etc/nixos/configuration.nix
+sudo nano /etc/nixos/service-openssh.nix
 ```
 
 Update the file to include the following:
@@ -263,7 +284,7 @@ Run the following:
 passwd
 ```
 
-Enter a more secure password.
+Enter a secure password.
 
 #### 6. Rebuild and reboot
 
@@ -296,23 +317,38 @@ sudo nano /etc/nixos/configuration.nix
 Update the file to include the following:
 
 ```nix
-  services.openssh = {
-    enable = true;
-    openFirewall = true;
-    firewall = {
-      allowedTCPPorts = [ 22 ];
-      trustedInterfaces = [ "tailscale0" ];
-    };
-  };
+  imports = [
+    ./hardware-configuration.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
+  ];
+```
+
+Save the file and exit the editor.
+
+#### 3. Add NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-tailscale.nix
 ```
 
 Update the file to include the following:
 
 ```nix
+{ config, lib, pkgs, ... }:
+
+{
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
   services.tailscale.enable = true;
+}
 ```
 
-#### 3. Rebuild the system
+Save the file and exit the editor.
+
+#### 4. Rebuild the system
 
 Run the following:
 
@@ -320,7 +356,7 @@ Run the following:
 sudo nixos-rebuild switch
 ```
 
-#### 4. Add tailscale machine
+#### 5. Add tailscale machine
 
 Run the following:
 
@@ -328,7 +364,7 @@ Run the following:
 sudo tailscale up --auth-key=tskey-auth-XXXXXXX --hostname=<name>
 ```
 
-#### 5. Verify tailscale status
+#### 6. Verify tailscale status
 
 Run the following:
 

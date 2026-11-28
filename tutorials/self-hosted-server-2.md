@@ -22,15 +22,15 @@ See the [index page](./self-hosted-server) for required software, hardware, and 
 
 This part covers the following:
 
-- Tunnel Service
+- Cloudflared Service
 - Forgejo Service
-- Runner Service
+- Forgejo Runner Service
 - Website Service
 - Forgejo Actions
 
-The services implemented in this part provide the core functions that this tutorial sets out to implement. After completing this part, your new server will have Forgejo, Caddy, and Cloudflare installed, configured, and running alongside your public website and your self-hosted git repositories.
+After completing this part, your new server will have Forgejo, Caddy, and Cloudflare installed, configured, and running alongside your public website and your self-hosted git repositories.
 
-## Tunnel Service
+## Cloudflared Service
 
 Proceed with the Cloudflare website and the terminal of your server.
 
@@ -81,16 +81,35 @@ sudo nano /etc/nixos/configuration.nix
 Update the file to include the following:
 
 ```nix
-  users.groups.cloudflared = { };
-  users.users.cloudflared = {
-    group = "cloudflared";
-    isSystemUser = true;
-  };
+  imports = [
+    ./hardware-configuration.nix
+    ./service-cloudflared.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
+  ];
+```
+
+#### 4. Add NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-cloudflared.nix
 ```
 
 Update the file to include the following:
 
 ```nix
+{ config, lib, pkgs, ... }:
+
+{
+  users.groups.cloudflared = { };
+
+  users.users.cloudflared = {
+    group = "cloudflared";
+    isSystemUser = true;
+  };
+
   services.cloudflared = {
     enable = true;
     tunnels.default = {
@@ -103,11 +122,12 @@ Update the file to include the following:
       default = "http_status:404";
     };
   };
+}
 ```
 
 Save the file and exit the editor.
 
-#### 4. Rebuild the system
+#### 5. Rebuild the system
 
 Run the following:
 
@@ -115,7 +135,7 @@ Run the following:
 sudo nixos-rebuild switch
 ```
 
-#### 5. Check service status
+#### 6. Check service status
 
 Run the following:
 
@@ -138,6 +158,31 @@ sudo nano /etc/nixos/configuration.nix
 Update the file to include the following:
 
 ```nix
+  imports = [
+    ./hardware-configuration.nix
+    ./service-cloudflared.nix
+    ./service-forgejo.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
+  ];
+```
+
+Save the file and exit the editor.
+
+#### 2. Add NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-forgejo.nix
+```
+
+Update the file to include the following:
+
+```nix
+{ config, lib, pkgs, ... }:
+
+{
   services.forgejo = {
     enable = true;
     database.type = "sqlite3";
@@ -147,11 +192,12 @@ Update the file to include the following:
     settings.service.DISABLE_REGISTRATION = true;
     settings.security.REVERSE_PROXY_TRUSTED_PROXIES = "127.0.0.1/32";
   };
+}
 ```
 
 Save the file and exit the editor.
 
-#### 2. Rebuild the system
+#### 3. Rebuild the system
 
 Run the following:
 
@@ -159,7 +205,7 @@ Run the following:
 sudo nixos-rebuild switch
 ```
 
-#### 3. Check service status
+#### 4. Check service status
 
 Run the following:
 
@@ -167,7 +213,7 @@ Run the following:
 sudo systemctl status forgejo
 ```
 
-#### 4. Create admin user
+#### 5. Create admin user
 
 Run the following:
 
@@ -175,15 +221,17 @@ Run the following:
 sudo -u forgejo FORGEJO_WORK_DIR=/var/lib/forgejo forgejo admin user create --username user --email user@example.com --password password
 ```
 
-#### 5. Create CNAME record
+#### 6. Create CNAME record
 
 Open Cloudflare Tunnels and copy the tunnel ID, then open Cloudflare DNS and create a CNAME record for the `git` subdomain. The target must use the following format `<TUNNEL_ID>.cfargotunnel.com`.
 
-#### 6. Create tunnel route
+#### 7. Create tunnel route
 
 Open Cloudflare Tunnels and create a tunnel route. Enter the subdomain, select the domain, and enter the service URL (`http://localhost:3000`).
 
-## Runner Service
+## Forgejo Runner Service
+
+#### 1. Update NixOS configuration file
 
 Run the following:
 
@@ -196,8 +244,22 @@ Update the file to include the following:
 ```nix
   imports = [
     ./hardware-configuration.nix
-    ./runner-configuration.nix
+    ./service-cloudflared.nix
+    ./service-forgejo.nix
+    ./service-forgejo-runner.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
   ];
+```
+
+Save the file and exit the editor.
+
+#### 2. Update NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-forgejo.nix
 ```
 
 Update the file to include the following:
@@ -216,10 +278,14 @@ Update the file to include the following:
   };
 ```
 
+Save the file and exit the editor.
+
+#### 3. Add NixOS service file
+
 Run the following:
 
 ```
-sudo nano /etc/nixos/runner-configuration.nix
+sudo nano /etc/nixos/service-forgejo-runner.nix
 ```
 
 Update the file to include the following:
@@ -228,7 +294,7 @@ Update the file to include the following:
 { config, lib, pkgs, ... }:
 
 {
-  systemd.services."gitea-runner-default".serviceConfig.DynamicUser = lib.mkForce false;
+  users.groups.gitea-runner = { };
 
   users.users.gitea-runner = {
     isSystemUser = true;
@@ -238,7 +304,13 @@ Update the file to include the following:
     shell = pkgs.bash;
   };
 
-  users.groups.gitea-runner = { };
+  systemd.services."gitea-runner-default".serviceConfig = {
+    DynamicUser = lib.mkForce false;
+    ReadWritePaths = lib.mkAfter [
+    "/srv/dev"
+    "/srv/www"
+    ];
+  };
 
   systemd.tmpfiles.rules = [
     "d /var/lib/gitea-runner 0700 gitea-runner gitea-runner -"
@@ -268,13 +340,12 @@ Update the file to include the following:
       };
     };
   };
-
-  systemd.services."gitea-runner-default".serviceConfig.ReadWritePaths =
-    lib.mkAfter [ "/srv/dev" "/srv/www" ];
 }
 ```
 
 Open forgejo in a web browser and then navigate to the settings of the admin user or organization that will host your website. Go to the settings for runners and copy the runner token and replace the `TODO` above with the runner token. After updating the token, save the file and exit the editor.
+
+#### 4. Rebuild system
 
 Run the following:
 
@@ -299,15 +370,23 @@ Update the file to include the following:
 ```nix
   imports = [
     ./hardware-configuration.nix
-    ./runner-configuration.nix
-    ./website-configuration.nix
+    ./service-cloudflared.nix
+    ./service-forgejo.nix
+    ./service-forgejo-runner.nix
+    ./service-openssh.nix
+    ./service-tailscale.nix
+    ./service-website.nix
   ];
 ```
+
+Save the file and exit the editor.
+
+#### 2. Add NixOS service file
 
 Run the following:
 
 ```
-sudo nano /etc/nixos/website-configuration.nix
+sudo nano /etc/nixos/service-website.nix
 ```
 
 Update the file to include the following:
@@ -346,23 +425,25 @@ in
 }
 ```
 
-#### 2. Rebuild the system
+Save the file and exit the editor.
+
+#### 3. Rebuild the system
 
 ```
 sudo nixos-rebuild switch
 ```
 
-#### 3. Check service status
+#### 4. Check service status
 
 ```
 sudo systemctl status website
 ```
 
-#### 4. Create CNAME record
+#### 5. Create CNAME record
 
 Open Cloudflare DNS and copy the target used above (same target as the CNAME record for the `git` subdomain), then create CNAME records for the root domain and the `dev` and `www` subdomains using the same target.
 
-#### 5. Create tunnel route
+#### 6. Create tunnel route
 
 Open Cloudflare Tunnels and create tunnel routes for the root domain and the `dev` and `www` subdomains. Enter root or the subdomain name, select the domain, and enter the service URL (`http://localhost:8000` for the root and the `www` subdomain and `http://localhost:8080` for the `dev` subdomain).
 
