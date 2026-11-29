@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Extra)
 description: Helpful commands and troubleshooting.
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 order: 5
 ---
 

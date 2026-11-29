@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server
 description: A tutorial for running a self-hosted server.
 created: 2026-11-18
-updated: 2026-11-28
+updated: 2026-11-29
 order: 0
 ---
 

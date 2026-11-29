@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 4)
 description: The fourth part of the self-hosted server tutorial.
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 order: 4
 ---
 
