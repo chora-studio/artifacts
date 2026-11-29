@@ -25,6 +25,24 @@ Use this as a cheatsheet or when you run into an issue.
 
 ## Helpful Commands
 
+### NixOS Configuration
+
+```
+sudo ls -la /etc/nixos
+```
+
+```
+sudo nano /etc/nixos/configuration.nix
+```
+
+```
+sudo nano /etc/nixos/service-[name].nix
+```
+
+```
+sudo nixos-rebuild switch
+```
+
 ### System Monitoring
 
 ```
@@ -116,14 +134,20 @@ systemctl restart prometheus
 ### Rustic Backup Service
 
 ```
-systemctl status prometheus
+systemctl status rustic-backup
 ```
 
 ```
-journalctl -u prometheus -f -n 50
+journalctl -u rustic-backup -f -n 50
 ```
 
 This service is triggered by a timer.
+
+### Tailscale Service
+
+```
+tailscale status
+```
 
 ### Website Service
 
@@ -141,4 +165,4 @@ systemctl restart website
 
 ## Troubleshooting
 
-...
+If you are unable to access your device remotely, and you have access to the physical device, you can log in directly using a keyboard and monitor (and as the root user if necessary with login `root` and no password).

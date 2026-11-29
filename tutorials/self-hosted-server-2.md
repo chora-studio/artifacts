@@ -331,6 +331,7 @@ Update the file to include the following:
         bun
         git
         nodejs
+        pandoc
       ];
       settings = {
         log.level = "info";
@@ -345,12 +346,20 @@ Update the file to include the following:
 
 Open forgejo in a web browser and then navigate to the settings of the admin user or organization that will host your website. Go to the settings for runners and copy the runner token and replace the `TODO` above with the runner token. After updating the token, save the file and exit the editor.
 
-#### 4. Rebuild system
+#### 4. Rebuild the system
 
 Run the following:
 
 ```
 sudo nixos-rebuild switch
+```
+
+#### 5. Check service status
+
+Run the following:
+
+```
+sudo systemctl status gitea-runner-default
 ```
 
 ## Website Service
@@ -392,7 +401,7 @@ sudo nano /etc/nixos/service-website.nix
 Update the file to include the following:
 
 ```nix
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   caddyConfig = pkgs.writeText "Caddyfile" ''
@@ -441,11 +450,11 @@ sudo systemctl status website
 
 #### 5. Create CNAME record
 
-Open Cloudflare DNS and copy the target used above (same target as the CNAME record for the `git` subdomain), then create CNAME records for the root domain and the `dev` and `www` subdomains using the same target.
+Open Cloudflare DNS and copy the target used above (same target as the CNAME record for the `git` subdomain), then create CNAME records for the root domain and the `dev` subdomain using the same target.
 
 #### 6. Create tunnel route
 
-Open Cloudflare Tunnels and create tunnel routes for the root domain and the `dev` and `www` subdomains. Enter root or the subdomain name, select the domain, and enter the service URL (`http://localhost:8000` for the root and the `www` subdomain and `http://localhost:8080` for the `dev` subdomain).
+Open Cloudflare Tunnels and create tunnel routes for the root domain and the `dev` subdomain. Enter root or the subdomain name, select the domain, and enter the service URL (`http://localhost:8000` for the root domain and `http://localhost:8080` for the `dev` subdomain).
 
 ## Forgejo Actions
 
@@ -505,7 +514,7 @@ Update the file to include the following:
 on:
   push:
     branches:
-      - 'www'
+      - 'main'
 
 jobs:
   build:
@@ -529,7 +538,7 @@ jobs:
 
 #### 3. Commit and push changes
 
-Commit and push changes to `main` and then `dev` on your forgejo instance.
+Commit and push changes to `main` and then `dev` on your forgejo instance (the `dev.yml` workflow needs to be comitted to `main` before it can run).
 
 ## Next Steps
 

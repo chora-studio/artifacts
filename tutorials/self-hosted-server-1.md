@@ -211,13 +211,15 @@ Update the file to include the following:
 
 Save the file and exit the editor.
 
-#### 4. Rebuild and reboot 
+#### 4. Rebuild the system
 
 Run the following:
 
 ```
 sudo nixos-rebuild switch
 ```
+
+#### 5. Reboot the device 
 
 Manually turn off the device and then turn it back on.
 
@@ -286,7 +288,7 @@ passwd
 
 Enter a secure password.
 
-#### 6. Rebuild and reboot
+#### 6. Rebuild the system
 
 Run the following:
 
@@ -294,11 +296,31 @@ Run the following:
 sudo nixos-rebuild switch
 ```
 
+#### 7. Reboot the device
+
 Run the following:
 
 ```
 sudo reboot
 ```
+
+#### 8. SSH without password authentication
+
+Run the following:
+
+```
+ssh user@server
+```
+
+#### 9. Confirm password for sudo commands
+
+Run the following:
+
+```
+sudo ls -la /etc/nixos
+```
+
+Enter the new password you created (the initial password should have been overwritten in the above steps and is no longer used on the system).
 
 ## Tailscale Service (optional)
 

@@ -278,6 +278,12 @@ sudo nixos-rebuild switch
 Run the following:
 
 ```
+sudo systemctl status rustic-backup
+```
+
+Run the following:
+
+```
 sudo rustic -P backup init
 ```
 

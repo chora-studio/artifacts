@@ -165,7 +165,7 @@ sudo nano /etc/nixos/service-prometheus.nix
 Update the file to include the following:
 
 ```nix
-{ config, pkgs, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   services.prometheus = {
@@ -256,6 +256,12 @@ Save the file and exit the editor.
 sudo nixos-rebuild switch
 ```
 
+#### 7. Check service status
+
+```
+sudo systemctl status prometheus
+```
+
 ## Grafana Service (optional)
 
 #### 1. Update Nixos configuration
@@ -284,7 +290,35 @@ Update the file to include the following:
 
 Save the file and exit the editor.
 
-#### 2. Add NixOS service file
+#### 2. Update NixOS service file
+
+Run the following:
+
+```
+sudo nano /etc/nixos/service-cloudflared.nix
+```
+
+Update the file to include the following:
+
+```nix
+  services.cloudflared = {
+    enable = true;
+    tunnels.default = {
+      credentialsFile = "/etc/cloudflared/credentials.json";
+      ingress = {
+        "example.com" = "http://localhost:8000";
+        "dev.example.com" = "http://localhost:8080";
+        "git.example.com" = "http://localhost:3000";
+        "ops.example.com" = "http://localhost:9000";
+      };
+      default = "http_status:404";
+    };
+  };
+```
+
+Save the file and exit the editor.
+
+#### 3. Add NixOS service file
 
 Run the following:
 
@@ -295,7 +329,7 @@ sudo nano /etc/nixos/service-grafana.nix
 Update the file to include the following:
 
 ```nix
-{ config, pkgs, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   services.grafana = {
@@ -328,11 +362,25 @@ Update the file to include the following:
 
 Save the file and exit the editor.
 
-#### 3. Rebuild the system
+#### 4. Rebuild the system
 
 ```
 sudo nixos-rebuild switch
 ```
+
+#### 5. Check service status
+
+```
+sudo systemctl status grafana
+```
+
+#### 6. Create CNAME record
+
+Open Cloudflare DNS and copy the target used for the other DNS records, then create CNAME records for the `ops` subdomain using the same target.
+
+#### 7. Create tunnel route
+
+Open Cloudflare Tunnels and create tunnel routes for the `ops` subdomain. Enter the subdomain name, select the domain, and enter the service URL (`http://localhost:9000`.
 
 ## Next Steps
 
