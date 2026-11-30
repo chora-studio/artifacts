@@ -1,7 +1,7 @@
 ---
 type: artifact
 category: reports
-status: placeholder
+status: active
 author: Chora Studio
 title: Chora Report 2026
 description: A report on Chora in 2026.
