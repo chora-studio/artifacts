@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 1)
 description: The first part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-29
+updated: 2026-12-01
 order: 1
 ---
 
@@ -27,7 +27,7 @@ This part covers the following:
 - SSH Key and Password
 - Tailscale Service (optional)
 
-The tailscale service is optional. Adding it will enable remote access to the device when you are not on the same local network.
+The tailscale service is optional. Adding it will enable remote access to the device when you are not on the same local network as well as SSH-signed git commits (otherwise unavailable with the Cloudflared setup).
 
 ## NixOS Installation
 

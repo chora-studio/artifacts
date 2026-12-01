@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 2)
 description: The second part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-29
+updated: 2026-12-01
 order: 2
 ---
 
@@ -177,7 +177,25 @@ Run the following:
 sudo nano /etc/nixos/service-forgejo.nix
 ```
 
-Update the file to include the following:
+Update the file to include the following (with tailscale):
+
+```nix
+{ config, lib, pkgs, ... }:
+
+{
+  services.forgejo = {
+    enable = true;
+    database.type = "sqlite3";
+    settings.server.DOMAIN = "git.example.com";
+    settings.server.ROOT_URL = "https://git.example.com/";
+    settings.server.SSH_DOMAIN = "example.tail1234fc.ts.net"
+    settings.service.DISABLE_REGISTRATION = true;
+    settings.security.REVERSE_PROXY_TRUSTED_PROXIES = "127.0.0.1/32";
+  };
+}
+```
+
+Update the file to include the following (without tailscale):
 
 ```nix
 { config, lib, pkgs, ... }:

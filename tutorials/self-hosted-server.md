@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server
 description: A tutorial for running a self-hosted server.
 created: 2026-11-18
-updated: 2026-11-29
+updated: 2026-12-01
 order: 0
 ---
 
@@ -27,7 +27,7 @@ The [first part](./self-hosted-server-1) covers the following:
 - SSH Key and Password
 - Tailscale Service (optional)
 
-The tailscale service is optional. Adding it will enable remote access to the device when you are not on the same local network.
+The tailscale service is optional. Adding it will enable remote access to the device when you are not on the same local network as well as SSH-signed git commits (otherwise unavailable with the Cloudflared setup).
 
 ### Part 2
 
