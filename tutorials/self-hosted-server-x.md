@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Extra)
 description: Helpful commands and troubleshooting.
 created: 2026-11-28
-updated: 2026-12-01
+updated: 2026-12-02
 order: 5
 ---
 
@@ -44,6 +44,14 @@ sudo nixos-rebuild switch
 ```
 
 ### System Monitoring
+
+```
+df -h
+```
+
+```
+free -h
+```
 
 ```
 top
