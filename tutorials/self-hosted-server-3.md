@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 3)
 description: The third part of the self-hosted server tutorial.
 created: 2026-11-22
-updated: 2026-11-29
+updated: 2026-12-01
 order: 3
 ---
 

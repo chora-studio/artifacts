@@ -38,7 +38,7 @@ Insert the SD card into the computer before proceeding. The computer will need t
 Run the following:
 
 ```
-curl https://hydra.nixos.org/build/333653849/download/1/nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst --output nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst
+curl https://hydra.nixos.org/build/355866870/download/1/nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst --output nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst
 ```
 
 #### 2. Verify the checksum of the file
@@ -46,19 +46,19 @@ curl https://hydra.nixos.org/build/333653849/download/1/nixos-image-sd-card-25.1
 Run the following (Linux):
 
 ```
-sha256sum nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst
+sha256sum nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst
 ```
 
 Run the following (MacOS):
 
 ```
-shasum -a 256 nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst
+shasum -a 256 nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst
 ```
 
 Verify the following output:
 
 ```
-76c485d9455baf0c559d1ab4c330a1b3ba8318c6269b160ee47df01cdabbba3e  nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst
+174408437b076aa2720c08811efe3b17338101b61c424f95f23cf1655bc4c169  nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst
 ```
 
 #### 3. Decompress the downloaded SD card image
@@ -66,13 +66,13 @@ Verify the following output:
 Run the following (using `nix`):
 
 ```
-nix-shell -p zstd --run "unzstd nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst"
+nix-shell -p zstd --run "unzstd nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst"
 ```
 
 Run the following (using `zstd`):
 
 ```
-unzstd nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img.zst
+unzstd nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img.zst
 ```
 
 #### 4. Verify the name of the target disk (the SD card)
@@ -100,13 +100,13 @@ Verify the following output (MacOS):
 Run the following (Linux):
 
 ```
-sudo dd if=nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img of=/dev/mmcblk0 bs=10MB oflag=dsync status=progress
+sudo dd if=nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img of=/dev/mmcblk0 bs=10MB oflag=dsync status=progress
 ```
 
 Run the following (MacOS):
 
 ```
-sudo dd if=nixos-image-sd-card-25.11.12484.b6018f87da91-aarch64-linux.img of=/dev/rdisk2 bs=10m oflag=sync status=progress
+sudo dd if=nixos-image-sd-card-26.11.743.3fa8acbc070d-aarch64-linux.img of=/dev/rdisk2 bs=10m oflag=sync status=progress
 ```
 
 #### 6. Unmount the disk before removing the SD card
@@ -182,7 +182,7 @@ Update the file to include the following:
     initialPassword = "password";
   };
 
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.11";
 }
 ```
 

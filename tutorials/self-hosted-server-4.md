@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Part 4)
 description: The fourth part of the self-hosted server tutorial.
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-01
 order: 4
 ---
 
@@ -109,8 +109,8 @@ Update the file to include the following:
       settings = {
         log.level = "info";
         runner.capacity = 1;
-        cache.dir = "/var/lib/gitea-runner/.cache/actcache";
-        host.workdir_parent = "/var/lib/gitea-runner/.cache/act";
+        cache.dir = "/var/lib/forgejo-runner/.cache/actcache";
+        host.workdir_parent = "/var/lib/forgejo-runner/.cache/act";
         metrics.enabled = true;
         metrics.addr = "localhost:3030";
       };
@@ -320,6 +320,12 @@ Save the file and exit the editor.
 
 #### 3. Add NixOS service file
 
+Run the following (use the output to replace `TODO` below):
+
+```
+head -c 32 /dev/urandom | base64
+```
+
 Run the following:
 
 ```
@@ -335,6 +341,7 @@ Update the file to include the following:
   services.grafana = {
     enable = true;
     settings = {
+      security.secret_key = "TODO"
       server = {
         http_addr = "127.0.0.1";
         http_port = 9000;

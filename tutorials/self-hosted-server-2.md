@@ -312,17 +312,17 @@ Update the file to include the following:
 { config, lib, pkgs, ... }:
 
 {
-  users.groups.gitea-runner = { };
+  users.groups.forgejo-runner = { };
 
-  users.users.gitea-runner = {
+  users.users.forgejo-runner = {
     isSystemUser = true;
-    group = "gitea-runner";
-    home = "/var/lib/gitea-runner";
+    group = "forgejo-runner";
+    home = "/var/lib/forgejo-runner";
     createHome = true;
     shell = pkgs.bash;
   };
 
-  systemd.services."gitea-runner-default".serviceConfig = {
+  systemd.services."forgejo-runner-default".serviceConfig = {
     DynamicUser = lib.mkForce false;
     ReadWritePaths = lib.mkAfter [
     "/srv/dev"
@@ -331,19 +331,14 @@ Update the file to include the following:
   };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/gitea-runner 0700 gitea-runner gitea-runner -"
-    "d /srv/dev 0755 gitea-runner gitea-runner -"
-    "d /srv/www 0755 gitea-runner gitea-runner -"
+    "d /var/lib/forgejo-runner 0700 forgejo-runner forgejo-runner -"
+    "d /srv/dev 0755 forgejo-runner forgejo-runner -"
+    "d /srv/www 0755 forgejo-runner forgejo-runner -"
   ];
 
-  services.gitea-actions-runner = {
-    package = pkgs.forgejo-runner;
+  services.forgejo-runner = {
     instances.default = {
       enable = true;
-      name = config.networking.hostName;
-      url = "http://localhost:3000";
-      token = "TODO";
-      labels = [ "native:host" ];
       hostPackages = with pkgs; [
         bash
         bun
@@ -353,16 +348,28 @@ Update the file to include the following:
       ];
       settings = {
         log.level = "info";
-        runner.capacity = 1;
-        cache.dir = "/var/lib/gitea-runner/.cache/actcache";
-        host.workdir_parent = "/var/lib/gitea-runner/.cache/act";
+        runner = {
+          capacity = 1;
+          labels = [ "native:host" ];
+        };
+        cache.dir = "/var/lib/forgejo-runner/.cache/actcache";
+        host.workdir_parent = "/var/lib/forgejo-runner/.cache/act";
+        server.connections.default = {
+          url = "http://localhost:3000";
+          uuid = "TODO";
+          token = "TODO";
+        };
+        metrics = {
+          enabled = true;
+          addr = "localhost:3030";
+        };
       };
     };
   };
 }
 ```
 
-Open forgejo in a web browser and then navigate to the settings of the admin user or organization that will host your website. Go to the settings for runners and copy the runner token and replace the `TODO` above with the runner token. After updating the token, save the file and exit the editor.
+Open forgejo in a web browser and then navigate to the settings of the admin user or organization that will host your website. Go to the settings for runners, create a runner, copy the UUID and the token and replace the `TODO`s above. After updating the settings, save the file and exit the editor.
 
 #### 4. Rebuild the system
 
@@ -377,7 +384,7 @@ sudo nixos-rebuild switch
 Run the following:
 
 ```
-sudo systemctl status gitea-runner-default
+sudo systemctl status forgejo-runner-default
 ```
 
 ## Website Service

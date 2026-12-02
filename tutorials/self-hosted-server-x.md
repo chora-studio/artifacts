@@ -6,7 +6,7 @@ author: Chora Studio
 title: Self-Hosted Server (Extra)
 description: Helpful commands and troubleshooting.
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-01
 order: 5
 ---
 
@@ -92,15 +92,15 @@ systemctl restart forgejo
 ### Forgejo Runner Service
 
 ```
-systemctl status gitea-runner-default
+systemctl status forgejo-runner-default
 ```
 
 ```
-journalctl -u gitea-runner-default -f -n 50
+journalctl -u forgejo-runner-default -f -n 50
 ```
 
 ```
-systemctl restart gitea-runner-default
+systemctl restart forgejo-runner-default
 ```
 
 ### Grafana Service
